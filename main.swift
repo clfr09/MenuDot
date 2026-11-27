@@ -3,6 +3,7 @@ import SwiftUI
 
 // MARK: - App
 
+
 /// Borderless panel that can still take keyboard focus (Esc) and drags.
 final class KeyPanel: NSPanel {
     override var canBecomeKey: Bool { true }
@@ -26,15 +27,16 @@ final class App: NSObject, NSApplicationDelegate {
         dot.button?.action = #selector(dotClicked)
         dot.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         drawDot()
-        // Scroll on the dot: down shows the hidden icons, up hides them.
-        NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] e in
+        // Scroll on the dot: down shows the hidden icons, up hides them. On macOS 27 the menu bar
+        // host receives the scroll, not MenuDot, so watch scrolls globally and check the pointer.
+        NSEvent.addGlobalMonitorForEvents(matching: .scrollWheel) { [weak self] e in
             MainActor.assumeIsolated {
-                guard let self, e.window != nil, e.window === self.dot.button?.window,
-                      abs(e.scrollingDeltaY) > 0.5 else { return }
+                guard let self, abs(e.scrollingDeltaY) > 0.5,
+                      let f = self.dot.button?.window?.frame,
+                      f.insetBy(dx: -4, dy: -4).contains(NSEvent.mouseLocation) else { return }
                 let down = e.isDirectionInvertedFromDevice ? e.scrollingDeltaY > 0 : e.scrollingDeltaY < 0
                 if down != self.model.expanded { self.setExpanded(down) }
             }
-            return e
         }
         // New apps: give them a moment to create their icon, then shelve them behind the dot.
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] _ in
@@ -79,7 +81,8 @@ final class App: NSObject, NSApplicationDelegate {
         timer = Timer.scheduledTimer(withTimeInterval: 10, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self, self.model.expanded else { return }
-                if let s = NSScreen.main, NSEvent.mouseLocation.y > s.frame.maxY - 40 { self.armTimer() }
+                if let s = self.dot.button?.window?.screen ?? NSScreen.main, s.frame.contains(NSEvent.mouseLocation),
+                   NSEvent.mouseLocation.y > s.frame.maxY - 40 { self.armTimer() }
                 else { self.setExpanded(false) }
             }
         }
