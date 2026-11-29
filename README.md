@@ -8,6 +8,8 @@ A tiny menu bar organiser for macOS 27. One dot in the menu bar, three shelves b
 - **Hidden behind the dot**: appear when you click the dot or scroll down on it, and hide again after 10 seconds (or when you scroll up).
 - **Always hidden**: never in the menu bar.
 
+On a new Mac, MenuDot may ask for access to the Control Center Preferences folder. Click **Use This Folder** in the preselected folder. MenuDot remembers the selection the next time it launches. Reopen MenuDot from Applications to bring the picker back if you dismissed it.
+
 Right-click (or Option-click) the dot to open the shelves. No apps are built in: MenuDot lists whatever is actually in your menu bar. Drag an app icon from one shelf to another, or right-click it and pick a shelf. The change takes effect in the menu bar within a quarter of a second.
 
 ## How it works

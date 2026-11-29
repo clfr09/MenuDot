@@ -34,6 +34,14 @@ enum Policy {
         return out
     }
 
+    /// macOS 27.2 assessment mode: the bundle ids that keep their icons, or nil when nothing
+    /// running has to be hidden (no assertion, so MenuDot's own dot stays too).
+    static func allowlist(_ tiers: [String: Tier], running: Set<String>, me: String, expanded: Bool) -> [String]? {
+        let hidden = Set(tiers.filter { !allowed($0.value, expanded: expanded) }.keys)
+        guard !hidden.isDisjoint(with: running) else { return nil }
+        return running.union(tiers.keys).union([me]).subtracting(hidden).sorted()
+    }
+
     /// The switch state to write for each app.
     static func desired(_ tiers: [String: Tier], expanded: Bool) -> [String: Bool] {
         tiers.mapValues { allowed($0, expanded: expanded) }
