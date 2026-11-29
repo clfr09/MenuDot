@@ -4,10 +4,16 @@ import ServiceManagement
 // MARK: - Shelf
 
 /// Lays chips out left to right and wraps to the next line; no sideways scrolling.
+/// Its height always follows its rows, so a shelf box grows with the icons it holds.
 struct Flow: Layout {
     var spacing: CGFloat = 4
+    /// Width of a shelf's icon area in the 260 pt panel, for when SwiftUI asks for an ideal
+    /// size (nil or infinite width). Measuring at another width than the one the icons are
+    /// placed at gives a box with the wrong number of rows.
+    static let fallbackWidth: CGFloat = 232
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        arrange(width: proposal.width ?? 240, subviews).size
+        let w = proposal.width.flatMap { $0.isFinite && $0 > 0 ? $0 : nil } ?? Self.fallbackWidth
+        return CGSize(width: w, height: arrange(width: w, subviews).size.height)
     }
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         for (i, p) in arrange(width: bounds.width, subviews).points.enumerated() {

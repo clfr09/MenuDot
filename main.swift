@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 
 // MARK: - App
@@ -92,6 +93,7 @@ final class App: NSObject, NSApplicationDelegate {
     private var panel: NSPanel?
     private var outsideMonitor: Any?
     private var keyMonitor: Any?
+    private var modelWatch: AnyCancellable?
 
     /// Right-click or Option-click: the shelves drop down below the dot, kept inside the screen.
     private func showMenu() {
@@ -99,14 +101,13 @@ final class App: NSObject, NSApplicationDelegate {
         model.refresh()
         let p = panel ?? makePanel()
         panel = p
-        guard let dotFrame = dot.button?.window?.frame,
-              let screen = dot.button?.window?.screen ?? NSScreen.main else { return }
-        let size = p.contentView?.fittingSize ?? NSSize(width: 560, height: 420)
-        let vis = screen.visibleFrame                      // below the menu bar
-        let x = min(max(dotFrame.midX - size.width / 2, vis.minX + 8), vis.maxX - size.width - 8)
-        let y = vis.maxY - 6 - size.height
-        p.setFrame(NSRect(x: x, y: y, width: size.width, height: size.height), display: true)
+        guard fitPanel() else { return }
         p.makeKeyAndOrderFront(nil)
+        // A shelf that gains a row while the panel is open needs a taller panel, or SwiftUI
+        // squeezes the shelves and the extra row is drawn over the next one.
+        modelWatch = model.objectWillChange.sink { [weak self] _ in
+            DispatchQueue.main.async { MainActor.assumeIsolated { _ = self?.fitPanel() } }
+        }
         outsideMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             MainActor.assumeIsolated { self?.closePanel() }
         }
@@ -116,11 +117,25 @@ final class App: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Sizes the panel to its content, below the dot and inside the screen.
+    @discardableResult
+    private func fitPanel() -> Bool {
+        guard let p = panel, let dotFrame = dot.button?.window?.frame,
+              let screen = dot.button?.window?.screen ?? NSScreen.main else { return false }
+        let size = p.contentView?.fittingSize ?? NSSize(width: 560, height: 420)
+        let vis = screen.visibleFrame                      // below the menu bar
+        let x = min(max(dotFrame.midX - size.width / 2, vis.minX + 8), vis.maxX - size.width - 8)
+        let y = vis.maxY - 6 - size.height
+        p.setFrame(NSRect(x: x, y: y, width: size.width, height: size.height), display: true)
+        return true
+    }
+
     /// Closing throws the panel away, so its views and icons do not sit in memory.
     private func closePanel() {
         panel?.orderOut(nil)
         panel?.contentView = nil
         panel = nil
+        modelWatch = nil
         Model.iconCache.removeAll()
         if let m = outsideMonitor { NSEvent.removeMonitor(m) }
         if let m = keyMonitor { NSEvent.removeMonitor(m) }
