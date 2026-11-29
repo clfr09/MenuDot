@@ -7,7 +7,7 @@ import SwiftUI
 MainActor.assumeIsolated {
     _ = NSApplication.shared
     NSApp.appearance = NSAppearance(named: .darkAqua)
-    let model = Model(defaults: UserDefaults(suiteName: "com.glebo.MenuDot")!, readOnly: true)
+    let model = Model(defaults: UserDefaults(suiteName: Model.me)!, readOnly: true)
     let host = NSHostingView(rootView: ShelfView().environmentObject(model))
     let size = host.fittingSize
     let pad: CGFloat = 24

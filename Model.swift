@@ -26,28 +26,20 @@ final class Model: ObservableObject {
         if !readOnly { refresh() }
     }
 
-    /// First launch: take the layout Bartender left behind.
+    /// First launch: every app currently in the menu bar starts on Shown.
     private func firstRun() {
         guard let arr = TrackedStore.read() else { return }
-        for (id, allowed) in Tracked.states(in: arr) where id != Model.me {
-            tiers[id] = Policy.initialTier(position: Self.savedPosition(id), currentlyAllowed: allowed)
+        for (id, _) in Tracked.states(in: arr) where id != Model.me {
+            tiers[id] = Policy.initialTier
         }
         save()
-    }
-
-    private static func savedPosition(_ id: String) -> Double? {
-        guard let keys = CFPreferencesCopyKeyList(id as CFString, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? [String] else { return nil }
-        let positions = keys.filter { $0.hasPrefix("NSStatusItem Preferred Position") }.compactMap {
-            (CFPreferencesCopyValue($0 as CFString, id as CFString, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? NSNumber)?.doubleValue
-        }
-        return positions.min()
     }
 
     private func save() {
         defaults.set(tiers.mapValues(\.rawValue), forKey: "tiers")
     }
 
-    /// Pick up apps that appeared since last time (they go behind the dot) and write the switches.
+    /// Pick up apps that appeared since last time (they start on Shown) and write the switches.
     func refresh() {
         guard let arr = TrackedStore.read() else { return }
         let tracked = Tracked.states(in: arr).map(\.id)
@@ -88,7 +80,7 @@ final class Model: ObservableObject {
     }
 
     func apps(on tier: Tier) -> [String] {
-        // apps no longer installed (Bartender) stay remembered but are not shown
+        // apps no longer installed stay remembered but are not shown
         tiers.filter { $0.value == tier && Self.url($0.key) != nil }.map(\.key).sorted { Self.name($0).localizedCaseInsensitiveCompare(Self.name($1)) == .orderedAscending }
     }
 

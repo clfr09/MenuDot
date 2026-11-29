@@ -21,22 +21,15 @@ enum Policy {
         }
     }
 
-    /// First-run shelf for an app, from where Bartender had saved its icon
-    /// (points from the right edge: <1000 shown, <10000 behind the dot, beyond that always hidden).
-    /// An app already switched off by hand starts on Always hidden.
-    static func initialTier(position: Double?, currentlyAllowed: Bool) -> Tier {
-        if !currentlyAllowed { return .always }
-        guard let p = position else { return .hidden }
-        if p < 1000 { return .shown }
-        if p < 10000 { return .hidden }
-        return .always
-    }
+    /// First-run shelf: every app found in the menu bar starts on Shown, and the user
+    /// drags it to where it belongs.
+    static let initialTier: Tier = .shown
 
-    /// Shelves for every tracked app: known ones keep theirs, new ones go behind the dot.
+    /// Shelves for every tracked app: known ones keep theirs, new ones start on Shown.
     static func assign(tracked: [String], known: [String: Tier], exclude: Set<String>) -> [String: Tier] {
         var out: [String: Tier] = [:]
         for id in tracked where !exclude.contains(id) {
-            out[id] = known[id] ?? .hidden
+            out[id] = known[id] ?? .shown
         }
         return out
     }

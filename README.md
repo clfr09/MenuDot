@@ -4,11 +4,11 @@ A tiny menu bar organiser for macOS 27. One dot in the menu bar, three shelves b
 
 ![MenuDot shelves](docs/shelf.png)
 
-- **Shown**: always in the menu bar.
-- **Hidden behind the dot**: appear when you click the dot or scroll down on it, and hide again after 10 seconds (or when you scroll up). New apps land here.
+- **Shown**: always in the menu bar. On first launch every app found in the menu bar starts here, and so does any app that appears later.
+- **Hidden behind the dot**: appear when you click the dot or scroll down on it, and hide again after 10 seconds (or when you scroll up).
 - **Always hidden**: never in the menu bar.
 
-Right-click (or Option-click) the dot to open the shelves. Drag an app icon from one shelf to another, or right-click it and pick a shelf. The change takes effect in the menu bar within a quarter of a second.
+Right-click (or Option-click) the dot to open the shelves. No apps are built in: MenuDot lists whatever is actually in your menu bar. Drag an app icon from one shelf to another, or right-click it and pick a shelf. The change takes effect in the menu bar within a quarter of a second.
 
 ## How it works
 

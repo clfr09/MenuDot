@@ -6,16 +6,12 @@ check(!Policy.allowed(.hidden, expanded: false), "hidden off when collapsed")
 check(Policy.allowed(.hidden, expanded: true), "hidden on when dot clicked")
 check(!Policy.allowed(.always, expanded: true), "always hidden stays off")
 
-// first run from Bartender positions
-check(Policy.initialTier(position: 390, currentlyAllowed: true) == .shown, "bartender shown")
-check(Policy.initialTier(position: 5400, currentlyAllowed: true) == .hidden, "bartender hidden")
-check(Policy.initialTier(position: 10600, currentlyAllowed: true) == .always, "bartender always")
-check(Policy.initialTier(position: nil, currentlyAllowed: true) == .hidden, "unknown -> hidden")
-check(Policy.initialTier(position: 100, currentlyAllowed: false) == .always, "already off -> always")
+// first run: everything found starts on Shown
+check(Policy.initialTier == .shown, "first run -> shown")
 
-// new apps land behind the dot, own app never managed
-let t = Policy.assign(tracked: ["a", "new", "me"], known: ["a": .shown], exclude: ["me"])
-check(t == ["a": .shown, "new": .hidden], "new app -> hidden, self excluded")
+// new apps start on Shown, own app never managed
+let t = Policy.assign(tracked: ["a", "new", "me"], known: ["a": .hidden], exclude: ["me"])
+check(t == ["a": .hidden, "new": .shown], "new app -> shown, known kept, self excluded")
 
 // switch list editing keeps everything else
 let arr: [Any] = [["bundle": ["_0": "a"]], ["isAllowed": true, "location": ["bundle": ["_0": "a"]]],

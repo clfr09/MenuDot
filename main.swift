@@ -38,7 +38,7 @@ final class App: NSObject, NSApplicationDelegate {
                 if down != self.model.expanded { self.setExpanded(down) }
             }
         }
-        // New apps: give them a moment to create their icon, then shelve them behind the dot.
+        // New apps: give them a moment to create their icon, then put them on a shelf (Shown).
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] _ in
             for delay in [2.0, 6.0] {
                 DispatchQueue.main.asyncAfter(deadline: .now() + delay) { MainActor.assumeIsolated { self?.model.refresh() } }
